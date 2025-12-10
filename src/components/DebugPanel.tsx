@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GameState } from '../types';
+import { GameState } from '../domain/entities/GameState';
 
 interface DebugPanelProps {
   gameState: GameState;
@@ -249,18 +249,18 @@ export function DebugPanel({
             
             <button
               onClick={onCompleteAllQuests}
-              disabled={gameState.availableQuests.filter(q => q.status !== 'completed').length === 0}
+              disabled={gameState.availableQuests.filter(q => !q.isCompleted()).length === 0}
               style={{
                 padding: '0.75rem 1rem',
-                backgroundColor: gameState.availableQuests.filter(q => q.status !== 'completed').length > 0
+                backgroundColor: gameState.availableQuests.filter(q => !q.isCompleted()).length > 0
                   ? '#9370db'
                   : '#3a3a3a',
-                color: gameState.availableQuests.filter(q => q.status !== 'completed').length > 0
+                color: gameState.availableQuests.filter(q => !q.isCompleted()).length > 0
                   ? '#fff'
                   : '#888',
                 border: 'none',
                 borderRadius: '8px',
-                cursor: gameState.availableQuests.filter(q => q.status !== 'completed').length > 0
+                cursor: gameState.availableQuests.filter(q => !q.isCompleted()).length > 0
                   ? 'pointer'
                   : 'not-allowed',
                 fontWeight: 'bold',
@@ -268,7 +268,7 @@ export function DebugPanel({
                 textAlign: 'left'
               }}
             >
-              📜 Completar Todas as Missões ({gameState.availableQuests.filter(q => q.status !== 'completed').length})
+              📜 Completar Todas as Missões ({gameState.availableQuests.filter(q => !q.isCompleted()).length})
             </button>
           </div>
         </div>
@@ -287,7 +287,7 @@ export function DebugPanel({
             <div>Vida: {gameState.player.health} / {gameState.player.maxHealth}</div>
             <div>Ouro: {gameState.player.resources.gold}</div>
             <div>Ações Ativas: {gameState.activeActions.length}</div>
-            <div>Missões Ativas: {gameState.availableQuests.filter(q => q.status !== 'completed').length}</div>
+            <div>Missões Ativas: {gameState.availableQuests.filter(q => !q.isCompleted()).length}</div>
           </div>
         </div>
       </div>

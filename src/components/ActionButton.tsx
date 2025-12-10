@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActionType } from '../types';
+import { ActionType } from '../domain/entities/Action';
 import { ACTION_DEFINITIONS } from '../utils/actions';
 import { ActionTypeIcon } from './Icons';
 

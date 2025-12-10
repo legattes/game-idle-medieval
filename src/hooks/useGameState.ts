@@ -128,6 +128,33 @@ function processOfflineProgress(state: GameState): GameState {
   };
 }
 
+async function loadGameState(user: User | null = null): Promise<GameState | null> {
+  try {
+    // Tentar carregar do Firestore se usuário estiver autenticado
+    if (user) {
+      try {
+        const firestoreState = await loadFromFirestore(user.uid);
+        if (firestoreState) {
+          return firestoreState;
+        }
+      } catch (firestoreError) {
+        console.error('Erro ao carregar do Firestore, tentando localStorage:', firestoreError);
+      }
+    }
+    
+    // Fallback para localStorage
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return JSON.parse(saved) as GameState;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('Erro ao carregar estado do jogo:', error);
+    return null;
+  }
+}
+
 async function saveGameState(state: GameState, user: User | null = null): Promise<void> {
   try {
     const stateToSave = {

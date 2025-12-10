@@ -1,5 +1,6 @@
 import React from 'react';
-import { CombatState, Player } from '../types';
+import { CombatState } from '../domain/entities/CombatState';
+import { Player } from '../domain/entities/Player';
 import { ExperienceIcon, ResourceIcon } from './Icons';
 import { ENVIRONMENTS } from '../utils/environments';
 
@@ -11,7 +12,8 @@ interface CombatDisplayProps {
 }
 
 export function CombatDisplay({ combat, player, onAttack, onFlee }: CombatDisplayProps) {
-  if (!combat.isActive || !combat.creature) {
+  // Renderizar se estiver ativo OU se tiver um resultado (victory/defeat)
+  if ((!combat.isActive && combat.result !== 'victory' && combat.result !== 'defeat') || !combat.creature) {
     return null;
   }
   
@@ -305,7 +307,22 @@ export function CombatDisplay({ combat, player, onAttack, onFlee }: CombatDispla
               Vitória! Você derrotou {creature.name}!
             </div>
             <div style={{ fontSize: '0.85rem', opacity: 0.9 }}>
-              Nível {creature.level} • {combat.log.length} turnos
+              Nível {creature.level} • {(() => {
+                // Cada round completo adiciona 2 entradas (jogador + criatura)
+                // Mas se a criatura morre no primeiro turno, só há 1 entrada
+                // Contamos rounds completos: se há 1 entrada = 1 round, 2 entradas = 1 round, 3 entradas = 2 rounds, etc.
+                const logLength = combat.log.length;
+                let rounds = 1;
+                if (logLength > 0) {
+                  // Se há entradas no log, contar rounds completos
+                  // 1 entrada = 1 round (criatura morreu no primeiro turno)
+                  // 2 entradas = 1 round completo
+                  // 3 entradas = 2 rounds (1 completo + 1 parcial)
+                  // 4 entradas = 2 rounds completos
+                  rounds = Math.ceil(logLength / 2);
+                }
+                return `${rounds} round${rounds !== 1 ? 's' : ''}`;
+              })()}
             </div>
           </div>
           
@@ -496,7 +513,10 @@ export function CombatDisplay({ combat, player, onAttack, onFlee }: CombatDispla
       {(combat.result === 'victory' || combat.result === 'defeat') && (
         <div style={{ textAlign: 'center' }}>
           <button
-            onClick={onFlee}
+            onClick={() => {
+              console.log('Botão Fechar clicado');
+              onFlee();
+            }}
             style={{
               padding: '0.75rem 2rem',
               backgroundColor: '#8b7355',
@@ -505,7 +525,14 @@ export function CombatDisplay({ combat, player, onAttack, onFlee }: CombatDispla
               borderRadius: '8px',
               cursor: 'pointer',
               fontWeight: 'bold',
-              fontSize: '1rem'
+              fontSize: '1rem',
+              transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#9b8365';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#8b7355';
             }}
           >
             Fechar

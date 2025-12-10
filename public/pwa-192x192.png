@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2a2a2a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d4af37;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#f4cf57;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b7355;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="192" height="192" fill="url(#bgGrad)" rx="40"/>
+  
+  <path d="M 96 40 L 140 60 L 140 100 Q 140 140 96 160 Q 52 140 52 100 L 52 60 Z" 
+        fill="url(#shieldGrad)" 
+        stroke="#1a1a1a" 
+        stroke-width="3"/>
+  
+  <path d="M 96 70 L 96 130 M 76 90 L 96 70 L 116 90" 
+        stroke="#1a1a1a" 
+        stroke-width="6" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        fill="none"/>
+  
+  <circle cx="96" cy="140" r="8" fill="#1a1a1a"/>
+</svg>

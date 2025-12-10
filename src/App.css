@@ -6,7 +6,7 @@
 
 body {
   font-family: 'Georgia', 'Times New Roman', serif;
-  background: 
+  background:
     radial-gradient(circle at 20% 50%, rgba(139, 115, 85, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
     linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
@@ -14,6 +14,8 @@ body {
   color: #e0d0b0;
   min-height: 100vh;
   position: relative;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body::before {
@@ -23,7 +25,7 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: 
+  background-image:
     repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139, 115, 85, 0.03) 2px, rgba(139, 115, 85, 0.03) 4px),
     repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(139, 115, 85, 0.03) 2px, rgba(139, 115, 85, 0.03) 4px);
   pointer-events: none;
@@ -31,9 +33,9 @@ body::before {
 }
 
 .app {
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.5rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -41,26 +43,52 @@ body::before {
   z-index: 1;
 }
 
+@media (min-width: 768px) {
+  .app {
+    max-width: 1200px;
+    padding: 1rem;
+  }
+}
+
 .app-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
   border-bottom: 3px solid #8b7355;
   background: linear-gradient(135deg, rgba(42, 42, 42, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
 }
 
+@media (min-width: 768px) {
+  .app-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: 12px;
+  }
+}
+
 .app-header h1 {
   color: #d4af37;
-  font-size: 2rem;
-  text-shadow: 
+  font-size: 1.5rem;
+  text-shadow:
     2px 2px 4px rgba(0, 0, 0, 0.8),
     0 0 20px rgba(212, 175, 55, 0.5);
   letter-spacing: 1px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .app-header h1 {
+    font-size: 2rem;
+    text-align: left;
+  }
 }
 
 .app-main {
@@ -68,72 +96,142 @@ body::before {
 }
 
 .actions-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .actions-section {
+    margin-bottom: 2rem;
+  }
 }
 
 .actions-section h2 {
   text-align: center;
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
   color: #d4af37;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+@media (min-width: 768px) {
+  .actions-section h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
 .active-actions-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .active-actions-section {
+    margin-bottom: 2rem;
+  }
 }
 
 .active-actions-section h2 {
   text-align: center;
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
   color: #d4af37;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+@media (min-width: 768px) {
+  .active-actions-section h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
 .app-footer {
-  margin-top: 2rem;
-  padding: 1rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
   text-align: center;
   border-top: 2px solid #8b7355;
   background: linear-gradient(135deg, rgba(42, 42, 42, 0.5) 0%, rgba(26, 26, 26, 0.5) 100%);
-  border-radius: 12px;
+  border-radius: 8px;
   opacity: 0.8;
+  font-size: 0.85rem;
 }
 
-/* Animação sutil para elementos interativos */
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-.action-button:not(:disabled):hover {
-  animation: pulse 1s ease-in-out infinite;
-}
-
-/* Responsividade para mobile */
-@media (max-width: 768px) {
-  .app-header {
-    flex-direction: column;
-    gap: 1rem;
+@media (min-width: 768px) {
+  .app-footer {
+    margin-top: 2rem;
     padding: 1rem;
+    border-radius: 12px;
+    font-size: 1rem;
   }
-  
-  .app-header h1 {
-    font-size: 1.5rem;
+}
+
+button {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   }
-  
-  .action-button {
-    width: 100%;
-    min-width: unset !important;
+}
+
+input, select, textarea {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  border: 2px solid #8b7355;
+  border-radius: 8px;
+  padding: 1rem;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 768px) {
+  .modal-content {
+    padding: 1.5rem;
+    border-radius: 12px;
+    max-width: 600px;
   }
-  
+}
+
+@supports (padding: max(0px)) {
   .app {
-    padding: 0.5rem;
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
   }
 }
 

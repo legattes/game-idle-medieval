@@ -1,10 +1,10 @@
 import React from 'react';
-import { Quest } from '../types';
+import { Quest } from '../domain/entities/Quest';
 import { ExperienceIcon, ResourceIcon } from './Icons';
 import { getQuestProgressPercent, getObjectiveKey } from '../utils/quests';
 
 interface QuestListProps {
-  quests: Quest[];
+  quests: readonly Quest[];
 }
 
 const QUEST_TYPE_ICONS: Record<string, string> = {
@@ -196,7 +196,7 @@ export function QuestList({ quests }: QuestListProps) {
                 )}
                 
                 {/* Status da missão */}
-                {quest.status === 'completed' && (
+                {quest.isCompleted() && (
                   <div style={{ 
                     marginBottom: '0.75rem',
                     padding: '0.5rem',

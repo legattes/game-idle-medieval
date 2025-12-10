@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useGameState } from './hooks/useGameState';
+import React, { useState, useEffect } from 'react';
+import { useGameService } from './presentation/adapters/useGameService';
 import { useAuth } from './hooks/useAuth';
 import { PlayerStats } from './components/PlayerStats';
 import { ActionButton } from './components/ActionButton';
@@ -8,16 +8,54 @@ import { QuestList } from './components/QuestList';
 import { AttributesDisplay } from './components/AttributesDisplay';
 import { UpgradeShop } from './components/UpgradeShop';
 import { CombatDisplay } from './components/CombatDisplay';
+import { CombatSelection } from './components/CombatSelection';
+import { CombatOption } from './application/use-cases/GetCombatOptionsUseCase';
+import { GameOverScreen } from './components/GameOverScreen';
 import { DebugPanel } from './components/DebugPanel';
 import { AuthModal } from './components/AuthModal';
 import './App.css';
 
 function App() {
   const { user, loading: authLoading, logout } = useAuth();
-  const { gameState, startAction, collectActionRewards, resetGame, completeAllActions, purchaseUpgrade, startCombat, executeCombatTurn, fleeCombat, setDifficultyModifier, completeAllQuests, loading: gameLoading } = useGameState(user);
+  const { gameState, startAction, collectActionRewards, resetGame, completeAllActions, purchaseUpgrade, getCombatOptions, startCombat, executeCombatTurn, fleeCombat, setDifficultyModifier, completeAllQuests, respawn, loading: gameLoading } = useGameService(user);
   const [showUpgrades, setShowUpgrades] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showCombatSelection, setShowCombatSelection] = useState(false);
+  const [combatOptions, setCombatOptions] = useState<CombatOption[] | null>(null);
+  const [showGameOver, setShowGameOver] = useState(false);
+  const [gameOverCause, setGameOverCause] = useState<'defeat' | 'death'>('defeat');
+  const [defeatedCreatureName, setDefeatedCreatureName] = useState<string | undefined>();
+
+  // Verificar se jogador morreu (deve estar antes de qualquer early return)
+  useEffect(() => {
+    try {
+      if (gameState && gameState.player && gameState.player.isDead()) {
+        if (gameState.combat.isActive && gameState.combat.creature) {
+          setGameOverCause('defeat');
+          setDefeatedCreatureName(gameState.combat.creature.name);
+        } else {
+          setGameOverCause('death');
+        }
+        setShowGameOver(true);
+      }
+    } catch (err) {
+      console.error('Erro ao verificar morte do jogador:', err);
+    }
+  }, [gameState]);
+
+  // Buscar opções de combate quando abrir seleção (deve estar antes de qualquer early return)
+  useEffect(() => {
+    if (showCombatSelection && !combatOptions && gameState) {
+      getCombatOptions().then(options => {
+        if (options) {
+          setCombatOptions(options);
+        }
+      }).catch(err => {
+        console.error('Erro ao buscar opções de combate:', err);
+      });
+    }
+  }, [showCombatSelection, combatOptions, getCombatOptions, gameState]);
   
   if (authLoading || gameLoading || !gameState) {
     return (
@@ -38,6 +76,17 @@ function App() {
   const inProgressActions = activeActions.filter(a => a.status === 'in_progress');
   const completedActions = activeActions.filter(a => a.status === 'completed');
   const canStartMoreActions = inProgressActions.length < player.maxConcurrentActions;
+
+  const handleStartCombat = async (creature: CombatOption['creature']) => {
+    await startCombat(creature);
+    setShowCombatSelection(false);
+    setCombatOptions(null);
+  };
+
+  const handleRespawn = async () => {
+    await respawn();
+    setShowGameOver(false);
+  };
   
   return (
     <div className="app">
@@ -127,6 +176,29 @@ function App() {
       {showAuth && (
         <AuthModal onClose={() => setShowAuth(false)} />
       )}
+
+      {showCombatSelection && combatOptions && (
+        <CombatSelection
+          options={combatOptions}
+          onSelect={handleStartCombat}
+          onClose={() => {
+            setShowCombatSelection(false);
+            setCombatOptions(null);
+          }}
+          playerLevel={player.level}
+          playerHealth={player.health}
+          playerMaxHealth={player.maxHealth}
+        />
+      )}
+
+      {showGameOver && (
+        <GameOverScreen
+          cause={gameOverCause}
+          creatureName={defeatedCreatureName}
+          onRestart={resetGame}
+          onRespawn={handleRespawn}
+        />
+      )}
       
       {showDebug && (
         <DebugPanel
@@ -144,7 +216,7 @@ function App() {
         <AttributesDisplay player={player} />
         
         {/* Sistema de Combate */}
-        {gameState.combat.isActive && (
+        {(gameState.combat.isActive || gameState.combat.result === 'victory' || gameState.combat.result === 'defeat') && (
           <CombatDisplay
             combat={gameState.combat}
             player={player}
@@ -153,10 +225,10 @@ function App() {
           />
         )}
         
-        {!gameState.combat.isActive && (
+        {!gameState.combat.isActive && gameState.combat.result !== 'victory' && gameState.combat.result !== 'defeat' && (
           <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
             <button
-              onClick={startCombat}
+              onClick={() => setShowCombatSelection(true)}
               disabled={player.health <= 0}
               style={{
                 padding: '0.75rem 2rem',

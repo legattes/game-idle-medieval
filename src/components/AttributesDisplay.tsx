@@ -1,5 +1,5 @@
 import React from 'react';
-import { Player } from '../types';
+import { Player } from '../domain/entities/Player';
 
 interface AttributesDisplayProps {
   player: Player;

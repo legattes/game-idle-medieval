@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Upgrade, UpgradeCategory } from '../types';
+import { Upgrade, UpgradeCategory } from '../domain/entities/Upgrade';
 import { getUpgradeCost, canAffordUpgrade, canUpgrade, getUpgradeCategoryName, getUpgradeCategoryColor } from '../utils/upgrades';
 import { GoldIcon } from './Icons';
 
 interface UpgradeShopProps {
-  upgrades: Upgrade[];
+  upgrades: readonly Upgrade[];
   currentGold: number;
   onPurchase: (upgradeId: string) => void;
 }
@@ -136,9 +136,9 @@ export function UpgradeShop({ upgrades, currentGold, onPurchase }: UpgradeShopPr
           </div>
         ) : (
           filteredUpgrades.map(upgrade => {
-            const cost = getUpgradeCost(upgrade);
-            const affordable = canAffordUpgrade(upgrade, currentGold);
-            const upgradable = canUpgrade(upgrade);
+            const cost = upgrade.getNextLevelCost();
+            const affordable = currentGold >= cost;
+            const upgradable = upgrade.level < upgrade.maxLevel;
             const categoryColor = getUpgradeCategoryColor(upgrade.category);
             
             return (

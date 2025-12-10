@@ -1,4 +1,4 @@
-import { Action } from '../types';
+import { Action } from '../domain/entities/Action';
 import { getActionProgress, getTimeRemaining } from '../utils/actions';
 import { ActionTypeIcon, ExperienceIcon, ResourceIcon } from './Icons';
 

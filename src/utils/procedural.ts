@@ -29,7 +29,7 @@ export function randomChoice<T>(array: T[]): T {
 }
 
 // Templates para geração de missões
-const QUEST_TEMPLATES: Record<QuestType, {
+export const QUEST_TEMPLATES: Record<QuestType, {
   titles: string[];
   descriptions: string[];
   baseRewards: { experience: number };
@@ -108,6 +108,30 @@ const QUEST_TEMPLATES: Record<QuestType, {
       'Um pergaminho revela segredos sobre {story}. Explore.'
     ],
     baseRewards: { experience: 100 }
+  },
+  survival: {
+    titles: [
+      'Sobreviver à Noite',
+      'Resistir ao Inverno',
+      'Enfrentar a Tempestade'
+    ],
+    descriptions: [
+      'Sobreviva às condições adversas e retorne com vida.',
+      'Teste suas habilidades de sobrevivência.'
+    ],
+    baseRewards: { experience: 60 }
+  },
+  resource: {
+    titles: [
+      'Coletar Recursos',
+      'Reunir Suprimentos',
+      'Buscar Materiais'
+    ],
+    descriptions: [
+      'Colete recursos para a vila.',
+      'Reúna materiais necessários.'
+    ],
+    baseRewards: { experience: 35 }
   }
 };
 
@@ -117,11 +141,10 @@ const LOCATIONS = ['floresta', 'montanha', 'caverna', 'ruínas', 'vale', 'pânta
 const STORIES = ['cavaleiro perdido', 'torre antiga', 'profecia', 'tesouro escondido'];
 
 export function generateQuest(type?: QuestType): Quest {
-  // Tipos de missão disponíveis (incluindo novos tipos)
-  const availableTypes: QuestType[] = ['hunt', 'fish', 'train', 'explore', 'survival', 'resource'];
+  // Tipos de missão disponíveis
+  const availableTypes: QuestType[] = ['hunt', 'collect', 'train', 'explore', 'survival', 'resource', 'story'];
   const questType = type || randomChoice<QuestType>(availableTypes);
   
-  // Usar templates antigos para tipos que ainda existem
   const template = QUEST_TEMPLATES[questType] || QUEST_TEMPLATES.hunt;
   
   const title = randomChoice(template.titles);
@@ -131,13 +154,13 @@ export function generateQuest(type?: QuestType): Quest {
   if (questType === 'hunt') {
     const target = randomChoice(TARGETS);
     description = description.replace('{target}', target);
-  } else if (questType === 'collect') {
+  } else if (questType === 'collect' || questType === 'resource') {
     const resource = randomChoice(RESOURCES);
     const amount = randomInt(5, 20);
     description = description
       .replace('{resource}', resource)
       .replace('{amount}', amount.toString());
-  } else if (questType === 'explore' || questType === 'story') {
+  } else if (questType === 'explore') {
     const location = randomChoice(LOCATIONS);
     description = description.replace('{location}', location);
   } else if (questType === 'story') {
@@ -207,6 +230,15 @@ function generateQuestResources(type: QuestType): Partial<import('../types').Res
       break;
     case 'story':
       resources.gold = randomInt(30, 100);
+      break;
+    case 'survival':
+      resources.gold = randomInt(15, 60);
+      resources.food = randomInt(10, 25);
+      break;
+    case 'resource':
+      resources.wood = randomInt(5, 20);
+      resources.stone = randomInt(5, 15);
+      resources.gold = randomInt(5, 20);
       break;
   }
   
